@@ -110,7 +110,7 @@ def _annotate_frame(
 
     # --- Left title (no full-width bar) ---
     title = "One-Wheel Cubli"
-    sub = subtitle or "Corner balance  ·  one wheel  ·  I₂/I₁ = 6"
+    sub = subtitle or "Corner balance  ·  one wheel  ·  I₂/I₁ ≈ 5.83"
     # Soft scrim behind title for readability on bright floors
     tw = max(_text_w(font_title, title), _text_w(font_sub, sub))
     _round_rect(draw, (m - 8, m - 6, m + tw + 14, m + 58), (255, 255, 255, 170), radius=10)

@@ -211,8 +211,7 @@ def plot_reachable_tip_sets(out_path: Path, energy: float = 0.01) -> None:
     configs = [
         (1.05, "#adb5bd", r"$I_2/I_1\approx 1$ (thin)"),
         (2.0, "#6c757d", r"$I_2/I_1=2$"),
-        (SILVER_INERTIA_RATIO, "#c36f2d", rf"silver $I_2/I_1\approx{SILVER_INERTIA_RATIO:.2f}$"),
-        (6.0, "#2a6f6f", r"this plant $I_2/I_1=6$"),
+        (SILVER_INERTIA_RATIO, "#2a6f6f", rf"this plant $I_2/I_1\approx{SILVER_INERTIA_RATIO:.2f}$"),
         (12.0, "#2f3e46", r"$I_2/I_1=12$"),
     ]
 
@@ -230,7 +229,7 @@ def plot_reachable_tip_sets(out_path: Path, energy: float = 0.01) -> None:
         x_deg = np.rad2deg(q1)
         y_deg = np.rad2deg(q2)
         # Fill only silver / plant so nested outlines stay readable
-        if abs(ratio - SILVER_INERTIA_RATIO) < 1e-9 or abs(ratio - 6.0) < 1e-9:
+        if abs(ratio - SILVER_INERTIA_RATIO) < 1e-9:
             ax.fill(x_deg, y_deg, color=color, alpha=0.10, linewidth=0)
         ax.plot(x_deg, y_deg, color=color, lw=2.0, label=label)
 
@@ -265,7 +264,7 @@ def plot_ratio_compare(traj_sym, traj_asym, out_path: Path) -> None:
         traj_asym.t,
         tip_a,
         color="#c36f2d",
-        label=rf"LQR, $I_2/I_1={DEFAULT.inertia_ratio:.0f}$",
+        label=rf"LQR, $I_2/I_1\approx{DEFAULT.inertia_ratio:.2f}$",
     )
     axes[0].set_ylabel("|tip| [deg]")
     axes[0].legend(frameon=False, loc="upper right")
@@ -360,7 +359,7 @@ def main() -> int:
 
     print("closed-loop effort sweep (LQR redesigned per ratio):")
     effort_ratios = np.array(
-        [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, SILVER_INERTIA_RATIO, 6.0, 7.0, 8.0, 10.0, 12.0]
+        [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, SILVER_INERTIA_RATIO, 7.0, 8.0, 10.0, 12.0]
     )
     effort_rows = sweep_effort(effort_ratios, args.tip_x0, args.tip_y0, args.duration)
     out_eff = RESULTS_DIR / "phase4_effort_vs_ratio.png"

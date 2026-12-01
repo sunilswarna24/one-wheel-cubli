@@ -6,7 +6,7 @@ venv/
 .DS_Store
 .cursor/
 
-# Keep pitch artifacts; ignore heavy/raw run dumps
+# Pitch artifacts tracked; ignore raw dumps / video
 results/*
 !results/.gitkeep
 !results/phase2b_recovery.gif
@@ -17,4 +17,3 @@ results/*
 !results/phase4_effort_vs_ratio.png
 *.mp4
 *.npz
-!results/phase2b_recovery.gif
