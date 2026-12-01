@@ -1,0 +1,20 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.DS_Store
+.cursor/
+
+# Keep pitch artifacts; ignore heavy/raw run dumps
+results/*
+!results/.gitkeep
+!results/phase2b_recovery.gif
+!results/phase2b_recovery_compare.png
+!results/phase4_ratio_compare.png
+!results/phase4_reachable_tip_map.png
+!results/phase4_controllability_vs_ratio.png
+!results/phase4_effort_vs_ratio.png
+*.mp4
+*.npz
+!results/phase2b_recovery.gif
