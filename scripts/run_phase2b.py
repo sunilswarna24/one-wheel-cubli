@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Phase 2b: bang–coast recovery vs LQR-only on a large tip IC."""
+"""Phase 2b: NMPC min-effort recovery vs LQR-only on a large tip IC."""
 
 from __future__ import annotations
 
@@ -326,10 +326,12 @@ def main() -> int:
 
     tip_x0, tip_y0 = ic_from_tip_deg(args.tip_deg)
     A, B = linearize(DEFAULT)
-    K = design(A, B)["K"]
+    lqr_out = design(A, B)
+    K = lqr_out["K"]
+    P = lqr_out["P"]
     K_warm = design_recovery(A, B)
     safety = None if args.no_filter else SafetyLimits()
-    ctrl = HybridController(K=K, K_warm=K_warm, safety=safety)
+    ctrl = HybridController(K=K, K_warm=K_warm, P_term=P, safety=safety)
 
     base = rollout_lqr(K, tip_x0, tip_y0, args.duration, 0.001)
     hyb = rollout_hybrid(ctrl, tip_x0, tip_y0, args.duration, 0.001)
@@ -355,7 +357,7 @@ def main() -> int:
     print(f"wrote {out}")
 
     if args.gif:
-        ctrl2 = HybridController(K=K, K_warm=K_warm, safety=safety)
+        ctrl2 = HybridController(K=K, K_warm=K_warm, P_term=P, safety=safety)
         gif = render_phase2b_gif(
             ctrl2,
             tip_x0,
