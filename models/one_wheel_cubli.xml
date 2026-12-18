@@ -83,7 +83,7 @@
           <geom type="box" size="0.048 0.001 0.048" pos="0  0.054 0" material="panel" contype="0" conaffinity="0"/>
           <geom type="box" size="0.001 0.048 0.048" pos="-0.054 0 0" material="panel" contype="0" conaffinity="0"/>
 
-          <!-- Asymmetric mass block (I2/I1 story) -->
+          <!-- Asymmetric mass block (silver-ratio I2/I1 story) -->
           <geom name="mass_insert" type="box" size="0.016 0.042 0.016" pos="0.028 0 0.010"
                 material="mass" contype="0" conaffinity="0"/>
           <geom type="box" size="0.018 0.004 0.018" pos="0.028 0 0.028" material="graphite" contype="0" conaffinity="0"/>

@@ -2,24 +2,32 @@
 
 from __future__ import annotations
 
-import mujoco
+from typing import TYPE_CHECKING
+
 import numpy as np
 
 from .params import DEFAULT, PlantParams
 from .paths import MODEL_PATH
 
+if TYPE_CHECKING:
+    import mujoco
+
 STATE_DIM = 5  # tip_x, tip_y, tip_x_dot, tip_y_dot, wheel_dot
 CTRL_DIM = 1
 
 
-def load_model(model_path=None) -> tuple[mujoco.MjModel, mujoco.MjData]:
+def load_model(model_path=None) -> tuple["mujoco.MjModel", "mujoco.MjData"]:
+    import mujoco
+
     path = str(model_path or MODEL_PATH)
     model = mujoco.MjModel.from_xml_path(path)
     data = mujoco.MjData(model)
     return model, data
 
 
-def joint_ids(model: mujoco.MjModel) -> dict[str, int]:
+def joint_ids(model: "mujoco.MjModel") -> dict[str, int]:
+    import mujoco
+
     names = ("tip_x", "tip_y", "wheel")
     return {n: mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, n) for n in names}
 
@@ -75,12 +83,14 @@ def rk4_step(x: np.ndarray, u: float, dt: float, params: PlantParams = DEFAULT) 
 
 
 def sync_mujoco(
-    model: mujoco.MjModel,
-    data: mujoco.MjData,
+    model: "mujoco.MjModel",
+    data: "mujoco.MjData",
     x: np.ndarray,
     wheel_angle: float,
 ) -> None:
     """Write analytical state into MuJoCo for rendering only."""
+    import mujoco
+
     ids = joint_ids(model)
     data.qpos[ids["tip_x"]] = x[0]
     data.qpos[ids["tip_y"]] = x[1]

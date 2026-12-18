@@ -13,7 +13,7 @@ class PlantParams:
     r: float = 0.05          # CoM height above pivot [m]
     g: float = 9.81
     I1: float = 0.0050       # tip-x inertia [kg·m²]  (fast / light axis)
-    I2: float = 0.0300       # tip-y inertia [kg·m²]  (slow / heavy; I2/I1=6 ≈ (1+√2)²)
+    I2: float = 0.0050 * (1.0 + np.sqrt(2.0)) ** 2  # silver-ratio I2/I1 ≈ 5.83
     Iw: float = 0.0040       # wheel spin inertia [kg·m²] (heavier → lower ω for same impulse)
     alpha: float = np.pi / 4 # wheel axis in tip plane [rad]
     b_tip: float = 0.003     # tip viscous damping [N·m·s/rad]

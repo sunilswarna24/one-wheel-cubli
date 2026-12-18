@@ -44,14 +44,11 @@ def tip_radial_rate(x: np.ndarray) -> float:
     return float((x[0] * x[2] + x[1] * x[3]) / n)
 
 
-def coupling_lg(x: np.ndarray, params: PlantParams = DEFAULT) -> float:
-    return float(params.c_alpha * x[0] / params.I1 + params.s_alpha * x[1] / params.I2)
-
-
 @dataclass
 class HybridController:
     K: np.ndarray
     K_warm: np.ndarray | None = None
+    P_term: np.ndarray | None = None
     params: PlantParams = DEFAULT
     recovery: RecoveryParams = field(default_factory=RecoveryParams)
     nmpc_params: NMPCParams | None = None
@@ -70,6 +67,7 @@ class HybridController:
             params=self.params,
             nmpc=np_,
             K_warm=self.K_warm if self.K_warm is not None else self.K,
+            P_term=self.P_term,
         )
 
     def reset(self, x0: np.ndarray | None = None) -> None:
@@ -86,11 +84,12 @@ class HybridController:
     def _update_mode(self, x: np.ndarray) -> None:
         n = tip_norm(x)
         r = tip_radial_rate(x)
+        speed = float(np.hypot(x[2], x[3]))
         if self.mode is Mode.RECOVER:
             if (
                 n < self.recovery.tip_catch_rad
-                and r < self.recovery.rate_catch
-                and abs(r) <= self.recovery.rate_abs_max
+                and r <= self.recovery.rate_catch + 0.1
+                and speed <= self.recovery.rate_abs_max
             ):
                 self.mode = Mode.BALANCE
         elif n > self.recovery.tip_escape_rad:
@@ -102,16 +101,14 @@ class HybridController:
         self._update_mode(x)
 
         if self.mode is Mode.RECOVER:
-            n = tip_norm(x)
-            r = tip_radial_rate(x)
-            # Near catch: finish with saturated warm LQR (avoid end-of-horizon replan)
-            if n < self.recovery.tip_terminal_rad and r < 0.5:
+            assert self._nmpc is not None
+            out = self._nmpc.command(x, self._dt)
+            if out.get("plan_done"):
+                # Horizon finished: finish into catch set with saturated warm LQR
                 u_star = float((-self._K_term() @ x).ravel()[0])
                 u = float(np.clip(u_star, -self.recovery.u_recover, self.recovery.u_recover))
                 extra = {"nmpc_success": True, "replanned": False, "terminal_lqr": True}
             else:
-                assert self._nmpc is not None
-                out = self._nmpc.command(x, self._dt)
                 u = float(out["u"])
                 u_star = float(out["u_star"])
                 extra = {

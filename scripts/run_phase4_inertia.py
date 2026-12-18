@@ -79,20 +79,29 @@ def plot_controllability_sweep(rows: list[dict], out_path: Path) -> None:
 
     # --- Volume peaks at silver ---
     axes[1].plot(ratios, vols_n, color="#c36f2d", lw=2.4, label=r"unit-energy reachable volume vol$(X)$ (norm.)")
-    axes[1].axvline(
-        SILVER_INERTIA_RATIO,
-        color="#2f3e46",
-        ls="--",
-        lw=1.3,
-        label=rf"silver $I_2/I_1=(1+\sqrt{{2}})^2\approx{SILVER_INERTIA_RATIO:.2f}$",
-    )
-    axes[1].axvline(
-        DEFAULT.inertia_ratio,
-        color="#2a6f6f",
-        ls=":",
-        lw=1.4,
-        label=f"this plant I2/I1={DEFAULT.inertia_ratio:.2f}",
-    )
+    if abs(DEFAULT.inertia_ratio - SILVER_INERTIA_RATIO) < 1e-3:
+        axes[1].axvline(
+            SILVER_INERTIA_RATIO,
+            color="#2a6f6f",
+            ls="--",
+            lw=1.4,
+            label=rf"this plant / silver $I_2/I_1=(1+\sqrt{{2}})^2\approx{SILVER_INERTIA_RATIO:.2f}$",
+        )
+    else:
+        axes[1].axvline(
+            SILVER_INERTIA_RATIO,
+            color="#2f3e46",
+            ls="--",
+            lw=1.3,
+            label=rf"silver $I_2/I_1=(1+\sqrt{{2}})^2\approx{SILVER_INERTIA_RATIO:.2f}$",
+        )
+        axes[1].axvline(
+            DEFAULT.inertia_ratio,
+            color="#2a6f6f",
+            ls=":",
+            lw=1.4,
+            label=f"this plant I2/I1={DEFAULT.inertia_ratio:.2f}",
+        )
     axes[1].plot([peak_r], [vols_n[peak_i]], "o", color="#c36f2d", ms=8, zorder=5)
     axes[1].annotate(
         "maximum\ncontrollability volume",
@@ -176,21 +185,29 @@ def plot_effort_sweep(rows: list[dict], out_path: Path) -> None:
         ax.grid(True, alpha=0.25)
 
     axes[0].plot(ratios, energy, color="#c36f2d", lw=2.0, marker="o", ms=4, label=r"$\int u^2\,dt$")
-    axes[0].axvline(SILVER_INERTIA_RATIO, color="#2f3e46", ls="--", lw=1.2, label=r"silver $I$ ratio")
-    axes[0].axvline(
-        DEFAULT.inertia_ratio,
-        color="#2a6f6f",
-        ls=":",
-        lw=1.4,
-        label=f"this plant I2/I1={DEFAULT.inertia_ratio:.2f}",
-    )
+    if abs(DEFAULT.inertia_ratio - SILVER_INERTIA_RATIO) < 1e-3:
+        axes[0].axvline(
+            SILVER_INERTIA_RATIO,
+            color="#2a6f6f",
+            ls="--",
+            lw=1.4,
+            label=rf"this plant / silver $I_2/I_1\approx{SILVER_INERTIA_RATIO:.2f}$",
+        )
+    else:
+        axes[0].axvline(SILVER_INERTIA_RATIO, color="#2f3e46", ls="--", lw=1.2, label=r"silver $I$ ratio")
+        axes[0].axvline(
+            DEFAULT.inertia_ratio,
+            color="#2a6f6f",
+            ls=":",
+            lw=1.4,
+            label=f"this plant I2/I1={DEFAULT.inertia_ratio:.2f}",
+        )
     axes[0].set_ylabel(r"control energy $\int u^2 dt$")
     axes[0].legend(frameon=False, loc="upper right", fontsize=9)
     axes[0].set_title("LQR control effort vs inertia ratio (same tip IC)", fontweight="semibold")
 
     axes[1].plot(ratios, peak, color="#4a5759", lw=2.0, marker="o", ms=4, label=r"peak $|u|$")
-    axes[1].axvline(SILVER_INERTIA_RATIO, color="#2f3e46", ls="--", lw=1.2)
-    axes[1].axvline(DEFAULT.inertia_ratio, color="#2a6f6f", ls=":", lw=1.4)
+    axes[1].axvline(SILVER_INERTIA_RATIO, color="#2a6f6f", ls="--", lw=1.4)
     axes[1].axhline(DEFAULT.u_max, color="#a33", ls="--", lw=1.0, alpha=0.7, label=rf"$u_{{\max}}={DEFAULT.u_max}$")
     axes[1].set_xlabel(r"inertia ratio $I_2 / I_1$")
     axes[1].set_ylabel(r"peak $|u|$ [N·m]")
@@ -211,8 +228,7 @@ def plot_reachable_tip_sets(out_path: Path, energy: float = 0.01) -> None:
     configs = [
         (1.05, "#adb5bd", r"$I_2/I_1\approx 1$ (thin)"),
         (2.0, "#6c757d", r"$I_2/I_1=2$"),
-        (SILVER_INERTIA_RATIO, "#c36f2d", rf"silver $I_2/I_1\approx{SILVER_INERTIA_RATIO:.2f}$"),
-        (6.0, "#2a6f6f", r"this plant $I_2/I_1=6$"),
+        (SILVER_INERTIA_RATIO, "#2a6f6f", rf"this plant $I_2/I_1\approx{SILVER_INERTIA_RATIO:.2f}$"),
         (12.0, "#2f3e46", r"$I_2/I_1=12$"),
     ]
 
@@ -230,7 +246,7 @@ def plot_reachable_tip_sets(out_path: Path, energy: float = 0.01) -> None:
         x_deg = np.rad2deg(q1)
         y_deg = np.rad2deg(q2)
         # Fill only silver / plant so nested outlines stay readable
-        if abs(ratio - SILVER_INERTIA_RATIO) < 1e-9 or abs(ratio - 6.0) < 1e-9:
+        if abs(ratio - SILVER_INERTIA_RATIO) < 1e-9:
             ax.fill(x_deg, y_deg, color=color, alpha=0.10, linewidth=0)
         ax.plot(x_deg, y_deg, color=color, lw=2.0, label=label)
 
@@ -265,7 +281,7 @@ def plot_ratio_compare(traj_sym, traj_asym, out_path: Path) -> None:
         traj_asym.t,
         tip_a,
         color="#c36f2d",
-        label=rf"LQR, $I_2/I_1={DEFAULT.inertia_ratio:.0f}$",
+        label=rf"LQR, $I_2/I_1\approx{DEFAULT.inertia_ratio:.2f}$",
     )
     axes[0].set_ylabel("|tip| [deg]")
     axes[0].legend(frameon=False, loc="upper right")
@@ -350,7 +366,7 @@ def main() -> int:
     if meta1.get("lqr_error"):
         print(f"  LQR design failed: {meta1['lqr_error']}")
     print(
-        f"ratio={DEFAULT.inertia_ratio:.0f}:   rank={meta6['rank']}/5  lqr_ok={meta6.get('lqr_ok')}  "
+        f"ratio={DEFAULT.inertia_ratio:.2f}:  rank={meta6['rank']}/5  lqr_ok={meta6.get('lqr_ok')}  "
         f"fell={traj6.fell}  final|tip|={_tip_final(traj6):.2f}°"
     )
 
@@ -360,7 +376,7 @@ def main() -> int:
 
     print("closed-loop effort sweep (LQR redesigned per ratio):")
     effort_ratios = np.array(
-        [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, SILVER_INERTIA_RATIO, 6.0, 7.0, 8.0, 10.0, 12.0]
+        [1.0, 1.5, 2.0, 2.5, 3.0, 4.0, 5.0, SILVER_INERTIA_RATIO, 7.0, 8.0, 10.0, 12.0]
     )
     effort_rows = sweep_effort(effort_ratios, args.tip_x0, args.tip_y0, args.duration)
     out_eff = RESULTS_DIR / "phase4_effort_vs_ratio.png"
