@@ -4,9 +4,6 @@ Inside the fences: LQR is left alone (natural tip swing allowed).
 Reject (or reshape) torque only if a one-step prediction would
   - cross tip disk or wheel speed to h < 0, or
   - make an already-negative barrier worse.
-
-This is still a discrete safety filter / tiny 1D QP, without the
-over-strict (1-γΔt)h decay that fought recovery.
 """
 
 from __future__ import annotations
@@ -24,13 +21,8 @@ class SafetyLimits:
     tip_max_rad: float = np.deg2rad(18.0)
     # Phase-2a wheel-fence demo: LQR peaks ~6.2 rad/s with Iw=0.004
     omega_max: float = 6.0
-    gamma: float = 5.0  # kept for API / future soft decay; unused in hard-fence mode
     dt: float = 0.001
     n_grid: int = 81
-
-
-# Alias for demos / docs
-PHASE2_WHEEL_FENCE = SafetyLimits()
 
 
 def h_tip(x: np.ndarray, lim: SafetyLimits = SafetyLimits()) -> float:
@@ -97,18 +89,22 @@ def filter_torque(
     ht = h_tip(x, lim)
     hw = h_omega(x, lim)
 
-    ok_star, _, _ = predict_ok(x, u_clip, params, lim)
+    ok_star, ht1_star, hw1_star = predict_ok(x, u_clip, params, lim)
+    box_hit = abs(u_star) > params.u_max + 1e-12
     if ok_star:
         return {
             "u": u_clip,
             "u_star": u_star,
             "feasible": True,
-            "active": {"tip": False, "omega": False, "box": abs(u_star) > params.u_max + 1e-12},
+            "active": {"tip": False, "omega": False, "box": box_hit},
             "interval": (-params.u_max, params.u_max),
             "h_tip": ht,
             "h_omega": hw,
             "mode": "pass",
         }
+
+    tip_hit = not _barrier_ok(ht, ht1_star)
+    omega_hit = not _barrier_ok(hw, hw1_star)
 
     grid = np.linspace(-params.u_max, params.u_max, lim.n_grid)
     order = np.argsort(np.abs(grid - u_star))
@@ -120,7 +116,7 @@ def filter_torque(
                 "u": u,
                 "u_star": u_star,
                 "feasible": True,
-                "active": {"tip": True, "omega": True, "box": abs(u_star) > params.u_max + 1e-12},
+                "active": {"tip": tip_hit, "omega": omega_hit, "box": box_hit},
                 "interval": (-params.u_max, params.u_max),
                 "h_tip": ht,
                 "h_omega": hw,
@@ -140,7 +136,7 @@ def filter_torque(
         "u": best_u,
         "u_star": u_star,
         "feasible": False,
-        "active": {"tip": True, "omega": True, "box": True},
+        "active": {"tip": tip_hit, "omega": omega_hit, "box": True},
         "interval": (-params.u_max, params.u_max),
         "h_tip": ht,
         "h_omega": hw,
